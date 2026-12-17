@@ -77,7 +77,7 @@ export class ManuscriptView extends obsidian.ItemView {
 
       const list = box.createDiv({ cls: 'novel-chapters' });
       b.chapters.forEach((c, i) => {
-        const row = list.createDiv({ cls: 'novel-ch' + (active && active.path === c.file.path ? ' is-active' : ''), attr: { draggable: 'true' } });
+        const row = list.createDiv({ cls: 'novel-ch' + (active && active.path === c.file.path ? ' is-active' : ''), attr: { draggable: 'true', 'data-path': c.file.path } });
         row.createSpan({ cls: 'novel-dot is-' + (c.status || 'none'), attr: { 'aria-label': STATUSES[c.status] || 'Sem status' } });
         const name = row.createDiv({ cls: 'novel-ch-name' });
         name.createDiv({ text: c.title || c.file.basename });
@@ -122,11 +122,17 @@ export class ManuscriptView extends obsidian.ItemView {
       if (!open) continue;
       const list = el.createDiv({ cls: 'novel-chapters' });
       for (const n of notes) {
-        const row = list.createDiv({ cls: 'novel-ch' + (active && active.path === n.path ? ' is-active' : '') });
+        const row = list.createDiv({ cls: 'novel-ch' + (active && active.path === n.path ? ' is-active' : ''), attr: { 'data-path': n.path } });
         row.createDiv({ cls: 'novel-ch-name', text: n.basename });
         row.addEventListener('click', () => this.plugin.open(n));
       }
     }
+  }
+
+  // Só troca a classe: redesenhar o painel durante o clique do mouse descartava o clique.
+  highlight() {
+    const f = this.plugin.activeFile();
+    for (const row of this.contentEl.querySelectorAll('.novel-ch[data-path]')) row.toggleClass('is-active', !!f && row.getAttribute('data-path') === f.path);
   }
 
   menu(e, b, c, i) {

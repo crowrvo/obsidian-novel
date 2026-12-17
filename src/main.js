@@ -49,7 +49,9 @@ export default class NovelPlugin extends obsidian.Plugin {
     this.registerEvent(this.app.vault.on('delete', (f) => { if (this.lib.owns(f.path) || isRef(f.path)) { this.lib.forget(f.path); structural(); } }));
     this.registerEvent(this.app.vault.on('rename', (f, old) => { if (this.lib.owns(f.path) || this.lib.owns(old) || isRef(f.path) || isRef(old)) { this.lib.forget(old); structural(); } }));
     this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (this.lib.owns(f.path)) structural(); }));
-    this.registerEvent(this.app.workspace.on('file-open', (f) => { if (f) this.current = f; this.updateStatus(); this.renderAll(); }));
+    const follow = (f) => { if (f) this.current = f; this.updateStatus(); this.highlightAll(); };
+    this.registerEvent(this.app.workspace.on('file-open', follow));
+    this.registerEvent(this.app.workspace.on('active-leaf-change', (leaf) => { if (leaf && leaf.view instanceof obsidian.FileView && leaf.view.file) follow(leaf.view.file); }));
 
     this.app.workspace.onLayoutReady(() => this.reload(true));
   }
@@ -67,6 +69,10 @@ export default class NovelPlugin extends obsidian.Plugin {
     if (!prev || prev.end !== total) await this.saveSettings();
     this.updateStatus();
     this.renderAll();
+  }
+
+  highlightAll() {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) if (leaf.view instanceof ManuscriptView) leaf.view.highlight();
   }
 
   renderAll() {
@@ -112,6 +118,7 @@ export default class NovelPlugin extends obsidian.Plugin {
 
   async open(file) {
     this.current = file;
+    this.highlightAll();
     const leaf = this.app.workspace.getMostRecentLeaf() || this.app.workspace.getLeaf(false);
     await leaf.openFile(file);
   }
