@@ -49,7 +49,7 @@ export default class NovelPlugin extends obsidian.Plugin {
     this.registerEvent(this.app.vault.on('delete', (f) => { if (this.lib.owns(f.path) || isRef(f.path)) { this.lib.forget(f.path); structural(); } }));
     this.registerEvent(this.app.vault.on('rename', (f, old) => { if (this.lib.owns(f.path) || this.lib.owns(old) || isRef(f.path) || isRef(old)) { this.lib.forget(old); structural(); } }));
     this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (this.lib.owns(f.path)) structural(); }));
-    this.registerEvent(this.app.workspace.on('file-open', () => { this.updateStatus(); this.renderAll(); }));
+    this.registerEvent(this.app.workspace.on('file-open', (f) => { if (f) this.current = f; this.updateStatus(); this.renderAll(); }));
 
     this.app.workspace.onLayoutReady(() => this.reload(true));
   }
@@ -75,7 +75,7 @@ export default class NovelPlugin extends obsidian.Plugin {
   }
 
   updateStatus() {
-    const f = this.app.workspace.getActiveFile();
+    const f = this.activeFile();
     const hit = f && this.lib.chapterOf(f);
     const today = written(this.settings.history[window.moment().format('YYYY-MM-DD')]);
     const parts = [];
@@ -89,7 +89,7 @@ export default class NovelPlugin extends obsidian.Plugin {
   }
 
   currentBook() {
-    const f = this.app.workspace.getActiveFile();
+    const f = this.activeFile();
     if (!f) return null;
     return this.lib.books.find((b) => f.path.startsWith(b.folder + '/')) || null;
   }
@@ -104,7 +104,14 @@ export default class NovelPlugin extends obsidian.Plugin {
     ws.revealLeaf(leaf);
   }
 
+  // Com o foco na barra lateral, getActiveFile() pode não apontar para o capítulo aberto; guarda o último aberto.
+  activeFile() {
+    const f = this.current;
+    return f && this.app.vault.getAbstractFileByPath(f.path) ? f : this.app.workspace.getActiveFile();
+  }
+
   async open(file) {
+    this.current = file;
     const leaf = this.app.workspace.getMostRecentLeaf() || this.app.workspace.getLeaf(false);
     await leaf.openFile(file);
   }
@@ -127,7 +134,7 @@ export default class NovelPlugin extends obsidian.Plugin {
   }
 
   moveActive(dir, checking) {
-    const f = this.app.workspace.getActiveFile();
+    const f = this.activeFile();
     const hit = f && this.lib.chapterOf(f);
     if (!hit) return false;
     const j = hit.index + dir;

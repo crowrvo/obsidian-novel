@@ -22,7 +22,7 @@ export class ManuscriptView extends obsidian.ItemView {
     const el = this.contentEl;
     el.empty();
     el.addClass('novel-view');
-    const active = this.app.workspace.getActiveFile();
+    const active = this.plugin.activeFile();
 
     const today = window.moment().format('YYYY-MM-DD');
     const done = written(settings.history[today]);
