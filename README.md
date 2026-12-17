@@ -20,6 +20,8 @@ O livro é a pasta; a ordem vem do prefixo numérico; rótulo e título vêm do 
 - Painel do livro: palavras/meta, capítulos, tempo de leitura, páginas estimadas, status.
 - Compilar: `<Livro> - compilado.md` sem frontmatter, comentários `%%` e callouts; no desktop com [pandoc](https://pandoc.org) gera `.docx` usando um modelo de referência.
 - Modo foco.
+- Pastas de apoio (cânone, personagens, planejamento...) listadas no Manuscrito, configuráveis.
+- Compilar direto pelo Manuscrito (botão no topo e em cada livro) ou pelo comando "Compilar livro...".
 
 ## Desenvolvimento
 ```
