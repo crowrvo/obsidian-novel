@@ -32,6 +32,7 @@ export default class NovelPlugin extends obsidian.Plugin {
       if (!chk) this.compile(b);
       return true;
     } });
+    this.addCommand({ id: 'compile-pick', name: 'Compilar livro...', callback: () => this.pickBook((b) => this.compile(b)) });
     this.addCommand({ id: 'focus', name: 'Alternar modo foco', callback: () => this.toggleFocus() });
     this.addCommand({ id: 'chapter-up', name: 'Mover capítulo atual para cima', checkCallback: (chk) => this.moveActive(-1, chk) });
     this.addCommand({ id: 'chapter-down', name: 'Mover capítulo atual para baixo', checkCallback: (chk) => this.moveActive(1, chk) });
@@ -43,9 +44,10 @@ export default class NovelPlugin extends obsidian.Plugin {
     const refresh = obsidian.debounce(() => this.reload(false), 600, true);
     const structural = obsidian.debounce(() => this.reload(true), 400, true);
     this.registerEvent(this.app.vault.on('modify', async (f) => { if (this.lib.owns(f.path)) { await this.lib.recount(f); refresh(); } }));
-    this.registerEvent(this.app.vault.on('create', (f) => { if (this.lib.owns(f.path)) structural(); }));
-    this.registerEvent(this.app.vault.on('delete', (f) => { if (this.lib.owns(f.path)) { this.lib.forget(f.path); structural(); } }));
-    this.registerEvent(this.app.vault.on('rename', (f, old) => { if (this.lib.owns(f.path) || this.lib.owns(old)) { this.lib.forget(old); structural(); } }));
+    const isRef = (p) => (this.settings.refs || []).some((r) => p.startsWith(r + '/'));
+    this.registerEvent(this.app.vault.on('create', (f) => { if (this.lib.owns(f.path) || isRef(f.path)) structural(); }));
+    this.registerEvent(this.app.vault.on('delete', (f) => { if (this.lib.owns(f.path) || isRef(f.path)) { this.lib.forget(f.path); structural(); } }));
+    this.registerEvent(this.app.vault.on('rename', (f, old) => { if (this.lib.owns(f.path) || this.lib.owns(old) || isRef(f.path) || isRef(old)) { this.lib.forget(old); structural(); } }));
     this.registerEvent(this.app.metadataCache.on('changed', (f) => { if (this.lib.owns(f.path)) structural(); }));
     this.registerEvent(this.app.workspace.on('file-open', () => { this.updateStatus(); this.renderAll(); }));
 
@@ -80,6 +82,10 @@ export default class NovelPlugin extends obsidian.Plugin {
     if (hit) parts.push((this.lib.words.get(f.path) || 0).toLocaleString('pt-BR') + ' palavras no capítulo');
     if (hit || today) parts.push('hoje ' + today.toLocaleString('pt-BR') + (this.settings.dailyGoal ? '/' + this.settings.dailyGoal.toLocaleString('pt-BR') : ''));
     this.status.setText(parts.join(' · '));
+  }
+
+  refFolders() {
+    return (this.settings.refs || []).map((p) => this.app.vault.getAbstractFileByPath(p)).filter((f) => f instanceof obsidian.TFolder);
   }
 
   currentBook() {
@@ -137,6 +143,17 @@ export default class NovelPlugin extends obsidian.Plugin {
       n.setMessage(r.docx ? 'Compilado em .md e .docx.' : 'Compilado em ' + r.md + (obsidian.Platform.isDesktopApp ? ' (instale o pandoc para gerar .docx).' : '.'));
     } catch (e) { n.setMessage('Falha ao compilar: ' + e.message); }
     window.setTimeout(() => n.hide(), 5000);
+  }
+
+  pickBook(fn) {
+    const books = this.lib.books;
+    if (books.length === 1) return fn(books[0]);
+    const plugin = this;
+    new (class extends obsidian.FuzzySuggestModal {
+      getItems() { return books; }
+      getItemText(b) { return b.name; }
+      onChooseItem(b) { fn(b); }
+    })(plugin.app).open();
   }
 
   toggleFocus() {

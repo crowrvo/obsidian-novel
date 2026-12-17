@@ -43,6 +43,7 @@ export class ManuscriptView extends obsidian.ItemView {
       obsidian.setIcon(b, icon);
       b.addEventListener('click', fn);
     };
+    tool('file-output', 'Compilar livro', () => this.plugin.pickBook((b) => this.plugin.compile(b)));
     tool('book-plus', 'Novo livro', () => this.plugin.newBook());
     tool('maximize', 'Modo foco', () => this.plugin.toggleFocus());
     tool('refresh-cw', 'Recarregar', () => this.plugin.reload(true));
@@ -65,6 +66,9 @@ export class ManuscriptView extends obsidian.ItemView {
         obsidian.setIcon(open, 'info');
         open.addEventListener('click', (e) => { e.stopPropagation(); this.plugin.open(b.note); });
       }
+      const build = head.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Compilar livro' } });
+      obsidian.setIcon(build, 'file-output');
+      build.addEventListener('click', (e) => { e.stopPropagation(); this.plugin.compile(b); });
       const add = head.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Novo capítulo' } });
       obsidian.setIcon(add, 'plus');
       add.addEventListener('click', (e) => { e.stopPropagation(); this.plugin.newChapter(b); });
@@ -93,6 +97,35 @@ export class ManuscriptView extends obsidian.ItemView {
         });
       });
       if (!b.chapters.length) list.createDiv({ cls: 'novel-empty', text: 'Sem capítulos.' });
+    }
+    this.renderRefs(el, active);
+  }
+
+  // Pastas de apoio (cânone, personagens, planejamento...) a um clique, abaixo dos livros.
+  renderRefs(el, active) {
+    const folders = this.plugin.refFolders();
+    if (!folders.length) return;
+    el.createDiv({ cls: 'novel-section', text: 'Apoio' });
+    for (const folder of folders) {
+      const key = 'ref:' + folder.path;
+      const open = this.openRefs && this.openRefs.has(key);
+      const head = el.createDiv({ cls: 'novel-book-head is-ref' });
+      obsidian.setIcon(head.createSpan({ cls: 'novel-caret' }), open ? 'chevron-down' : 'chevron-right');
+      head.createSpan({ cls: 'novel-book-name', text: folder.name.replace(/^\d+\s*-\s*/, '') });
+      const notes = folder.children.filter((f) => f instanceof obsidian.TFile && f.extension === 'md').sort((a, b) => a.basename.localeCompare(b.basename, 'pt-BR'));
+      head.createSpan({ cls: 'novel-muted', text: String(notes.length) });
+      head.addEventListener('click', () => {
+        this.openRefs = this.openRefs || new Set();
+        if (open) this.openRefs.delete(key); else this.openRefs.add(key);
+        this.render();
+      });
+      if (!open) continue;
+      const list = el.createDiv({ cls: 'novel-chapters' });
+      for (const n of notes) {
+        const row = list.createDiv({ cls: 'novel-ch' + (active && active.path === n.path ? ' is-active' : '') });
+        row.createDiv({ cls: 'novel-ch-name', text: n.basename });
+        row.addEventListener('click', () => this.plugin.open(n));
+      }
     }
   }
 
