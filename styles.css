@@ -1,0 +1,44 @@
+.novel-view { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; font-variant-numeric: tabular-nums; }
+.novel-muted { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.novel-row { display: flex; justify-content: space-between; align-items: baseline; }
+.novel-goal { background: var(--background-secondary); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.novel-bar { height: 6px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; }
+.novel-bar.is-thin { height: 3px; margin: 2px 4px 6px; }
+.novel-bar-fill { height: 100%; background: var(--interactive-accent); border-radius: 3px; }
+.novel-bar-fill.is-done { background: var(--color-green); }
+.novel-tools { display: flex; gap: 4px; justify-content: flex-end; }
+.novel-empty { color: var(--text-muted); padding: 8px 4px; }
+.novel-book-head { display: flex; align-items: center; gap: 6px; padding: 6px 4px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.novel-book-head:hover { background: var(--background-modifier-hover); }
+.novel-book-name { flex: 1; }
+.novel-caret { display: flex; color: var(--text-muted); }
+.novel-caret svg { width: 14px; height: 14px; }
+.novel-book-head .clickable-icon { padding: 2px; }
+.novel-ch { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: 6px; cursor: pointer; }
+.novel-ch:hover { background: var(--background-modifier-hover); }
+.novel-ch.is-active { background: var(--background-modifier-active-hover); }
+.novel-ch.is-over { box-shadow: inset 0 2px 0 var(--interactive-accent); }
+.novel-ch-name { flex: 1; min-width: 0; }
+.novel-ch-name > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.novel-ch-words { white-space: nowrap; }
+.novel-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--background-modifier-border); }
+.novel-dot.is-ideia { background: var(--color-purple); }
+.novel-dot.is-rascunho { background: var(--color-orange); }
+.novel-dot.is-revisar { background: var(--color-red); }
+.novel-dot.is-revisado { background: var(--color-blue); }
+.novel-dot.is-final { background: var(--color-green); }
+
+.novel-panel { display: flex; flex-direction: column; gap: 12px; font-variant-numeric: tabular-nums; }
+.novel-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.novel-kpi { background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 12px; padding: 10px 12px; }
+.novel-kpi-v { font-size: 1.3em; font-weight: 600; }
+.novel-status-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.novel-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--background-secondary); font-size: var(--font-ui-smaller); }
+.novel-table { border: 1px solid var(--background-modifier-border); border-radius: 12px; padding: 4px; }
+.novel-actions { display: flex; gap: 8px; }
+:is(.markdown-preview-view, .markdown-source-view).novel-livro .metadata-container { display: none; }
+
+/* modo foco */
+body.novel-focus .workspace-ribbon, body.novel-focus .status-bar, body.novel-focus .view-header, body.novel-focus .workspace-tab-header-container { opacity: 0; transition: opacity .2s; }
+body.novel-focus .workspace-ribbon:hover, body.novel-focus .status-bar:hover, body.novel-focus .view-header:hover, body.novel-focus .workspace-tab-header-container:hover { opacity: 1; }
+body.novel-focus .markdown-source-view.mod-cm6 .cm-contentContainer, body.novel-focus .markdown-preview-sizer { max-width: 680px; margin: 0 auto; }
